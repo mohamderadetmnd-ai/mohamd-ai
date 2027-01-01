@@ -25,7 +25,9 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-
+      - name: Create Flutter Android project
+        run: |
+          flutter create --platforms=android --project-name mohamd_ai .
       - name: Get dependencies
         run: flutter pub get
 
