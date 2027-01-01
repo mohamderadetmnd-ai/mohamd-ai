@@ -9,11 +9,11 @@ class GeneratorPage extends StatefulWidget {
 }
 
 class _GeneratorPageState extends State<GeneratorPage> {
-  final TextEditingController promptController =
-      TextEditingController();
+  final promptController = TextEditingController();
 
-  String selectedMode = 'image';
-  bool isLoading = false;
+  String mode = 'image';
+  bool loading = false;
+  String result = '';
 
   @override
   void dispose() {
@@ -21,30 +21,26 @@ class _GeneratorPageState extends State<GeneratorPage> {
     super.dispose();
   }
 
-  void generate() {
+  Future<void> generate() async {
     if (promptController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('لطفاً توضیحات را وارد کن'),
-        ),
-      );
+      setState(() => result = 'ابتدا توضیحات را بنویس');
       return;
     }
 
-    setState(() => isLoading = true);
+    setState(() {
+      loading = true;
+      result = '';
+    });
 
-    Future.delayed(const Duration(seconds: 1), () {
-      if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 2));
 
-      setState(() => isLoading = false);
+    if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'بخش اتصال هوش مصنوعی در مرحله بعد فعال می‌شود.',
-          ),
-        ),
-      );
+    setState(() {
+      loading = false;
+      result = mode == 'image'
+          ? 'درخواست ساخت تصویر آماده است.'
+          : 'درخواست ساخت ویدیو آماده است.';
     });
   }
 
@@ -54,134 +50,99 @@ class _GeneratorPageState extends State<GeneratorPage> {
       backgroundColor: const Color(0xFF080E1C),
       appBar: AppBar(
         backgroundColor: const Color(0xFF080E1C),
-        title: const Text(
-          'MOHAMD AI',
-          style: TextStyle(color: Colors.white),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text('MOHAMD AI'),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'AI CREATION STUDIO',
-              style: TextStyle(
-                color: Colors.blueAccent,
-                fontSize: 13,
-                letterSpacing: 2,
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'AI CREATION STUDIO',
+            style: TextStyle(
+              color: Color(0xFF238BFF),
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 15),
+          const Text(
+            'خلق کن، متفاوت باش!',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 25),
+          Row(
+            children: [
+              Expanded(
+                child: modeButton('تصویر', Icons.image, 'image'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: modeButton('ویدیو', Icons.movie, 'video'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          TextField(
+            controller: promptController,
+            maxLines: 5,
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'ایده خود را اینجا بنویس...',
+              hintStyle: const TextStyle(color: Colors.white54),
+              filled: true,
+              fillColor: const Color(0xFF12243B),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'چی بسازیم؟',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 55,
+            child: ElevatedButton.icon(
+              onPressed: loading ? null : generate,
+              icon: const Icon(Icons.auto_awesome),
+              label: Text(
+                loading ? 'در حال آماده‌سازی...' : 'شروع ساخت',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF238BFF),
+                foregroundColor: Colors.white,
               ),
             ),
-            const SizedBox(height: 22),
-            Row(
-              children: [
-                Expanded(
-                  child: modeButton(
-                    'ساخت تصویر',
-                    Icons.image,
-                    'image',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: modeButton(
-                    'ساخت ویدیو',
-                    Icons.movie,
-                    'video',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-            const Text(
-              'توضیح چیزی که می‌خواهی بسازی',
-              style: TextStyle(color: Colors.white),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: promptController,
-              maxLines: 5,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'مثلاً یک ماشین اسپرت آبی در شهر آینده...',
-                hintStyle: const TextStyle(color: Colors.white54),
-                filled: true,
-                fillColor: const Color(0xFF12243B),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            const SizedBox(height: 25),
-            SizedBox(
-              height: 55,
-              child: ElevatedButton.icon(
-                onPressed: isLoading ? null : generate,
-                icon: Icon(
-                  selectedMode == 'image'
-                      ? Icons.auto_awesome
-                      : Icons.play_circle,
-                ),
-                label: Text(
-                  isLoading
-                      ? 'در حال آماده‌سازی...'
-                      : selectedMode == 'image'
-                          ? 'ساخت تصویر'
-                          : 'ساخت ویدیو',
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF238BFF),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 25),
-            const Text(
-              'ساخته‌های من',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 25),
+          if (loading)
+            const Center(child: CircularProgressIndicator()),
+          if (result.isNotEmpty)
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: const Color(0xFF12243B),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Text(
-                'هنوز چیزی نساخته‌ای.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70),
+              child: Text(
+                result,
+                style: const TextStyle(color: Colors.white),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget modeButton(String title, IconData icon, String mode) {
-    final selected = selectedMode == mode;
+  Widget modeButton(String title, IconData icon, String value) {
+    final selected = mode == value;
 
     return ElevatedButton.icon(
       onPressed: () {
-        setState(() => selectedMode = mode);
+        setState(() {
+          mode = value;
+          result = '';
+        });
       },
       icon: Icon(icon),
       label: Text(title),
@@ -190,7 +151,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
             ? const Color(0xFF238BFF)
             : const Color(0xFF12243B),
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.all(16),
       ),
     );
   }
