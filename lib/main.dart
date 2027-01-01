@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'generator_page.dart';
 
 void main() {
   runApp(const MohamdAI());
@@ -39,6 +40,24 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  void enterApp() {
+    if (phoneController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('شماره موبایل را وارد کنید'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const GeneratorPage(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -63,10 +82,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'هوش مصنوعی برای همه جهان',
-                  style: TextStyle(color: Colors.white70),
-                ),
+                const Text('هوش مصنوعی برای همه جهان'),
                 const SizedBox(height: 45),
                 const Align(
                   alignment: Alignment.centerRight,
@@ -78,48 +94,40 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 15),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF12243B),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: DropdownButton<String>(
-                        value: countryCode,
-                        dropdownColor: const Color(0xFF12243B),
-                        underline: const SizedBox(),
-                        items: const [
-                          DropdownMenuItem(
-                            value: '+98',
-                            child: Text('+98 ایران'),
-                          ),
-                          DropdownMenuItem(
-                            value: '+994',
-                            child: Text('+994 آذربایجان'),
-                          ),
-                          DropdownMenuItem(
-                            value: '+90',
-                            child: Text('+90 ترکیه'),
-                          ),
-                          DropdownMenuItem(
-                            value: '+1',
-                            child: Text('+1 آمریکا'),
-                          ),
-                          DropdownMenuItem(
-                            value: '+44',
-                            child: Text('+44 انگلیس'),
-                          ),
-                          DropdownMenuItem(
-                            value: '+49',
-                            child: Text('+49 آلمان'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => countryCode = value);
-                          }
-                        },
-                      ),
+                    DropdownButton<String>(
+                      value: countryCode,
+                      dropdownColor: const Color(0xFF12243B),
+                      items: const [
+                        DropdownMenuItem(
+                          value: '+98',
+                          child: Text('+98 ایران'),
+                        ),
+                        DropdownMenuItem(
+                          value: '+994',
+                          child: Text('+994 آذربایجان'),
+                        ),
+                        DropdownMenuItem(
+                          value: '+90',
+                          child: Text('+90 ترکیه'),
+                        ),
+                        DropdownMenuItem(
+                          value: '+1',
+                          child: Text('+1 آمریکا'),
+                        ),
+                        DropdownMenuItem(
+                          value: '+44',
+                          child: Text('+44 انگلیس'),
+                        ),
+                        DropdownMenuItem(
+                          value: '+49',
+                          child: Text('+49 آلمان'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => countryCode = value);
+                        }
+                      },
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -145,30 +153,12 @@ class _LoginPageState extends State<LoginPage> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
+                    onPressed: enterApp,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF238BFF),
-                      foregroundColor: Colors.white,
                     ),
-                    onPressed: () {
-                      if (phoneController.text.trim().isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('شماره موبایل را وارد کنید'),
-                          ),
-                        );
-                        return;
-                      }
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'اتصال پیامک در مرحله بعد فعال می‌شود',
-                          ),
-                        ),
-                      );
-                    },
                     child: const Text(
-                      'دریافت کد تأیید',
+                      'ورود به برنامه',
                       style: TextStyle(fontSize: 17),
                     ),
                   ),
